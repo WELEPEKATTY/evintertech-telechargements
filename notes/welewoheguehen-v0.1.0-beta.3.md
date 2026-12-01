@@ -1,0 +1,5 @@
+- Nom définitif : WELEPELI-STUDIOPro. Les projets de la bêta 2 suivent dans Documents › WELEPELI-STUDIOPro › Projets.
+- Correction : le logiciel se fermait au lancement sous Windows quand un plugin installé plantait pendant la recherche des plugins (par exemple MeldaProduction). La recherche tourne maintenant dans un processus à part ; un plugin défaillant est mis de côté.
+- Nouvel écran de chargement : fond bordeaux et circuits dorés, le cube WELEPELI-STUDIOPro monte en tournant et s'arrête au-dessus de l'anneau d'icônes, puis lévite pendant le chargement ; barre de progression dorée, étapes du chargement et slogan « L'héritage rythmique à portée de main ». L'animation se joue en entier avant le chargement, même sur un ordinateur lent à ouvrir la carte son.
+- Correction : les sons de la batterie intégrée n'étaient pas installés (batterie muette).
+- En cas de plantage, un rapport est gardé dans AppData › EVINTERTECH › WELEPELI-STUDIOPro › plantage.txt.

@@ -1,0 +1,10 @@
+- Projets au format .wlp (les .wwg de la bêta 1 s'ouvrent toujours), dans Documents › WELEPELI-STUDIOPro › Projets.
+- Enregistrement réparé : le bouton rouge R arme la piste ; clic droit sur la piste pour choisir l'entrée de la carte son (micro, guitare…). Le bouton d'enregistrement arme la piste choisie si aucune ne l'est.
+- ASIO sous Windows (PreSonus AudioBox et autres) ; « Réglages audio/MIDI » : entrées, sorties, fréquence, latence et claviers MIDI.
+- Navigateur de plugins : nos outils en tête, instruments et effets intégrés, tous les plugins VST3 et VST de l'ordinateur, avec recherche. Glisser sur une piste ou une tranche, ou double-clic.
+- Console : emplacements de plugins sur chaque tranche (instrument puis effets), clic pour ouvrir le plugin, clic droit pour le désactiver ou le supprimer.
+- Instruments intégrés : batterie WélépèlèhTech (kick, snare, clap, hats, tom, rim, shaker, 808) et synthé avec 5 sons (Lead, Basse, Nappe, Clavier, Pluck).
+- Séquenceur pas à pas (F6) pour les rythmes, piano roll (F7) pour les mélodies : double-clic dans la ligne d'un instrument pour créer un motif ou une mélodie.
+- Boutons redessinés : bouton d'enregistrement rouge, icônes de lecture, stop, boucle, métronome, annuler, exporter.
+- Interface réglable : barre de boutons réorganisable (Affichage › Organiser la barre de boutons), navigateur à gauche ou à droite, panneaux masquables et redimensionnables, disposition retenue.
+- Nouveau morceau prêt à l'emploi : batterie, basse, clavier et 5 pistes de voix.

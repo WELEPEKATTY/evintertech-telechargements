@@ -1,0 +1,3 @@
+welewoheguehen-v0.1.0-beta.1|WeleWOHEGUEHEN-0.1.0-beta.1-Mac.pkg|WELEPELI-STUDIOPro-0.1.0-beta.1-Mac.pkg
+welewoheguehen-v0.1.0-beta.1|WeleWOHEGUEHEN-0.1.0-beta.1-Setup.exe|WELEPELI-STUDIOPro-0.1.0-beta.1-Setup.exe
+welewoheguehen-v0.1.0-beta.2|WELEPELI-STUDIO-0.1.0-beta.2-Setup.exe|WELEPELI-STUDIOPro-0.1.0-beta.2-Setup.exe

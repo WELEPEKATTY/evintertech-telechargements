@@ -1,0 +1,8 @@
+- Première bêta : la base du studio.
+- Écran de lancement : le cube tourne, l'aigle se pose dessus, puis le studio s'ouvre.
+- Playlist : pistes audio, sons glissés depuis l'Explorateur (WAV, MP3, AIFF, FLAC, OGG), clips déplaçables calés sur le temps, zoom (Ctrl + molette).
+- Transport : lecture, arrêt, enregistrement sur les pistes armées, tempo, métronome, boucle.
+- Console de mixage : volume, panoramique et vumètre par piste, sortie générale.
+- Projets .wwg dans Documents › WELEPELI-STUDIOPro › Projets, export du morceau en WAV.
+- Choix de la carte son (ASIO à venir), mises à jour depuis le site.
+- Pas encore là : patterns et step sequencer, piano roll, plugins dans la console, nos outils intégrés (bêta 2).
