@@ -1,0 +1,8 @@
+{
+  "etiquette": "evintechgo-v1.0.0-beta.18",
+  "titre": "EvinTechGO 1.0 bêta 18",
+  "notes": "- L'Explorateur affiche tout de suite le nouveau nom de la clé et ne montre plus le dossier du moteur : EvinTechGO lui demande de relire la clé au lieu de garder l'ancien affichage dans le volet de gauche.\n- Une clé préparée par une version précédente est remise à jour dès qu'on la branche : nom EvinTechGO, dossier du moteur caché.",
+  "fichiers": [
+    "EvinTechGO-1.0.0-beta.18-Windows.zip"
+  ]
+}

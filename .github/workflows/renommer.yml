@@ -1,0 +1,36 @@
+# Renomme des publications existantes : on pousse sur la branche « renommage » un commit contenant
+#   titres.txt   : <étiquette>|<nouveau titre>        (une par ligne)
+#   notes/<étiquette>.md : nouvelles notes de la publication (facultatif)
+#   fichiers.txt : <étiquette>|<ancien nom>|<nouveau nom>
+#   retirer.txt  : <étiquette>|<nom du fichier à retirer>
+name: Renommer des publications
+on:
+  push:
+    branches: [renommage]
+permissions:
+  contents: write
+jobs:
+  renommer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: renommage
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: |
+          set -e
+          touch titres.txt fichiers.txt retirer.txt
+          grep -v '^\s*$' titres.txt | while IFS='|' read -r ETIQUETTE TITRE; do
+            if [ -f "notes/$ETIQUETTE.md" ]; then gh release edit "$ETIQUETTE" --title "$TITRE" --notes-file "notes/$ETIQUETTE.md"
+            else gh release edit "$ETIQUETTE" --title "$TITRE"; fi
+            echo "Titre : $ETIQUETTE → $TITRE"
+          done
+          grep -v '^\s*$' fichiers.txt | while IFS='|' read -r ETIQUETTE ANCIEN NOUVEAU; do
+            ID=$(gh api "repos/$DEPOT/releases/tags/$ETIQUETTE" --jq ".assets[] | select(.name == \"$ANCIEN\") | .id")
+            [ -n "$ID" ] && gh api -X PATCH "repos/$DEPOT/releases/assets/$ID" -f name="$NOUVEAU" --jq '"Fichier : " + .name'
+          done
+          grep -v '^\s*$' retirer.txt | while IFS='|' read -r ETIQUETTE NOM; do
+            gh release delete-asset "$ETIQUETTE" "$NOM" -y && echo "Retiré : $ETIQUETTE / $NOM"
+          done
