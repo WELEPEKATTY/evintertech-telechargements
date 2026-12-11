@@ -32,3 +32,9 @@ outils/publier-installateurs.sh fonds-animes "Fanimus" wele-tune "Wélé Tune"
 
 Le nom passé doit être celui de la fiche sur le site : la page Logiciels relie ainsi chaque installateur à son logiciel.
 Fanimus garde l'identifiant `fonds-animes` (les applications déjà installées s'en servent pour leurs mises à jour).
+
+## Lanceurs
+
+Un lanceur par logiciel, `lanceurs/Lanceur-<Nom>.exe` et le même dans `Lanceur-<Nom>.zip` (empreintes : `lanceurs/SHA256SUMS.txt`).
+Un seul fichier à ouvrir : il installe le certificat EVINTERTECH, les plugins inclus (pour WELEPELI-STUDIOPro), puis le logiciel,
+toujours dans la dernière version publiée. Code : dépôt wele-core-sdk, `launcher/LanceurLogiciel.cs` ; construction : `pack/build-lanceurs.sh`.
