@@ -45,9 +45,15 @@ git checkout -q --orphan televersement
 git rm -rq --cached . >/dev/null 2>&1 || true
 # On garde .github : GitHub ne lance le flux que s'il est dans le commit poussé
 git clean -fdxq -e .github
-for F in $LISTE; do cp "$TRAVAIL/$F" .; done
+# Plus de 95 Mo : GitHub refuse le fichier dans un commit, il part en morceaux recollés et vérifiés par le flux
+AJOUTS=""
+for F in $LISTE; do
+  if [ "$(stat -c %s "$TRAVAIL/$F")" -gt 99614720 ]; then
+    split -b 45m -d -a 2 "$TRAVAIL/$F" "$F.morceau-"; AJOUTS="$AJOUTS $(ls "$F".morceau-*)"
+  else cp "$TRAVAIL/$F" .; AJOUTS="$AJOUTS $F"; fi
+done
 cp "$TRAVAIL/publication.json" .
-git add .github publication.json $LISTE
+git add .github publication.json $AJOUTS
 git commit -qm "Publication $ETIQUETTE"
 git push -q -f origin televersement
 cd "$DEPOT" && git worktree remove --force "$TRAVAIL/arbre"
