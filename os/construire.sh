@@ -38,13 +38,13 @@ cp "$ICI"/centre/*.py config/includes.chroot/opt/evintechgo/centre/
 echo "$VERSION" > config/includes.chroot/etc/evintechgo-version
 cp "$ICI"/hooks/*.hook.chroot config/hooks/normal/
 
-# Menu de démarrage de l'ISO aux couleurs EVINTERTECH
+# Menu de démarrage de l'ISO aux couleurs EVINTERTECH (grep sans résultat ne doit pas arrêter la fabrication)
 cp -a /usr/share/live/build/bootloaders config/
 find config/bootloaders -name 'splash.png' -exec cp "$ICI/racine/usr/share/evintechgo/splash.png" {} \;
-grep -rlZ "Live system" config/bootloaders | xargs -0 -r sed -i 's/Live system/EvinTechGO/g'
-grep -rlZ "Debian GNU/Linux" config/bootloaders | xargs -0 -r sed -i 's#Debian GNU/Linux#EvinTechGO#g'
-grep -rlZ "^timeout " config/bootloaders | xargs -0 -r sed -i 's/^timeout .*/timeout 30/'
-grep -rlZ "set timeout=" config/bootloaders | xargs -0 -r sed -i 's/set timeout=.*/set timeout=3/'
+{ grep -rlZ "Live system" config/bootloaders || true; } | xargs -0 -r sed -i 's/Live system/EvinTechGO/g'
+{ grep -rlZ "Debian GNU/Linux" config/bootloaders || true; } | xargs -0 -r sed -i 's#Debian GNU/Linux#EvinTechGO#g'
+{ grep -rlZ "^timeout " config/bootloaders || true; } | xargs -0 -r sed -i 's/^timeout .*/timeout 30/'
+{ grep -rlZ "set timeout=" config/bootloaders || true; } | xargs -0 -r sed -i 's/set timeout=.*/set timeout=3/'
 
 lb build 2>&1 | tee "$SORTIE/fabrication.log"
 
