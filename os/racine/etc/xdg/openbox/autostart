@@ -1,0 +1,4 @@
+xset s off -dpms
+setxkbmap fr
+feh --no-fehbg --bg-fill /usr/share/evintechgo/fond.png
+/usr/local/bin/evintechgo-centre &

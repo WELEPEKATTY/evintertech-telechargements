@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=EVINTERTECH
+Description=Démarrage EvinTechGO
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/evintertech
+ScriptFile=/usr/share/plymouth/themes/evintertech/evintertech.script

@@ -1,0 +1,89 @@
+# Démarrage autonome
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+locales
+console-setup
+keyboard-configuration
+tzdata
+plymouth
+
+# Pilotes et micrologiciels (Wi-Fi, cartes graphiques et réseau)
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-libertas
+intel-microcode
+amd64-microcode
+
+# Bureau
+xserver-xorg-core
+xserver-xorg-video-all
+xserver-xorg-input-all
+xinit
+x11-xserver-utils
+x11-xkb-utils
+dbus-x11
+openbox
+feh
+lxterminal
+pcmanfm
+mousepad
+adwaita-icon-theme
+fonts-dejavu-core
+firefox-esr
+firefox-esr-l10n-fr
+
+# Centre EvinTechGO
+python3
+python3-gi
+python3-cryptography
+gir1.2-gtk-3.0
+
+# Réseau
+network-manager
+network-manager-gnome
+wpasupplicant
+iw
+wireless-regdb
+ca-certificates
+curl
+iputils-ping
+
+# Disques, formatage, récupération
+parted
+gdisk
+dosfstools
+exfatprogs
+ntfs-3g
+e2fsprogs
+btrfs-progs
+xfsprogs
+gparted
+testdisk
+gddrescue
+rsync
+unzip
+
+# Réparation Windows
+wimtools
+libhivex-bin
+chntpw
+
+# Diagnostic
+smartmontools
+nvme-cli
+hdparm
+lshw
+dmidecode
+pciutils
+usbutils
+efibootmgr
+less
+nano

@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+VERSION="$(cat /etc/evintechgo-version)"
+
+cat > /etc/os-release <<FIN
+PRETTY_NAME="EvinTechGO $VERSION"
+NAME="EvinTechGO"
+VERSION="$VERSION"
+ID=evintechgo
+ID_LIKE=debian
+HOME_URL="https://www.evintertech.com"
+SUPPORT_URL="https://www.evintertech.com"
+FIN
+echo "EvinTechGO $VERSION \\n \\l" > /etc/issue
+echo "EvinTechGO $VERSION" > /etc/issue.net
+
+sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen
+locale-gen
+update-locale LANG=fr_FR.UTF-8
+
+plymouth-set-default-theme evintertech
+update-initramfs -u -k all

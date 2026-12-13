@@ -1,0 +1,48 @@
+# Fabrique le système autonome EvinTechGO (ISO) et le publie en Release « evintechgo-systeme-v<version> ».
+# Branche à part : le code du système ne se mélange pas aux fichiers d'installation de « main ».
+name: Système EvinTechGO
+
+on:
+  push:
+    branches: [systeme-evintechgo]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fabriquer EvinTechGO.iso
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" -w /src debian:trixie bash -c '
+            set -e
+            apt-get update
+            apt-get install -y --no-install-recommends live-build debootstrap ca-certificates \
+              squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
+              syslinux syslinux-common isolinux
+            SORTIE=/src/os/sortie bash os/construire.sh'
+
+      - name: Publier dans les Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo chown -R "$USER" os/sortie
+          V="$(cat os/VERSION)"
+          TAG="evintechgo-systeme-v$V"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target systeme-evintechgo \
+            --title "Système EvinTechGO $V" \
+            --notes "Système autonome de dépannage EvinTechGO, installé sur la clé par l'application EvinTechGO. Développé par EVINTERTECH — Wélépèlèh Digital Solutions & StevGInterInc."
+          gh release upload "$TAG" os/sortie/EvinTechGO.iso os/sortie/EvinTechGO.iso.sha256 --clobber
+
+      - name: Journal de fabrication
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabrication-evintechgo-systeme
+          path: os/sortie/fabrication.log
+          if-no-files-found: ignore
