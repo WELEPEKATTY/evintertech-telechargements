@@ -6,6 +6,7 @@ télécharger des systèmes, réparer un Windows qui ne démarre plus, récupér
 diagnostiquer le matériel.
 """
 import os
+import re
 import platform
 import threading
 import time
@@ -34,13 +35,20 @@ window, .fond { background-color: #07090E; color: #F5F7FF; font-family: "DejaVu 
 .or { color: #D4AF37; }
 .alerte { color: #FF5A6E; }
 .titre-page { color: #D4AF37; font-size: 20pt; font-weight: bold; }
-.carte { background-color: #11141B; border: 1px solid #262A33; border-radius: 8px; padding: 16px; }
+.carte { background-color: #0F1218; border: 1px solid #262A33; border-radius: 10px; padding: 18px; }
+.nom { font-weight: bold; font-size: 15pt; }
+.sous-marque { color: #D4AF37; font-weight: bold; font-size: 8pt; }
+.pastille { border: 1px solid #262A33; border-radius: 11px; padding: 2px 10px; color: #9AA3B5; font-size: 9pt; }
+.pastille-ok { border-color: rgba(61,220,132,0.45); background-color: rgba(61,220,132,0.10); color: #3DDC84; }
+.pastille-attn { border-color: rgba(255,162,58,0.45); background-color: rgba(255,162,58,0.10); color: #FFA23A; }
+button.tuile { background-color: #0F1218; border-radius: 10px; padding: 16px 18px; }
+button.tuile:hover { border-color: #D4AF37; background-color: #141821; }
 .carte-titre { color: #D4AF37; font-weight: bold; font-size: 12pt; }
 stacksidebar, stacksidebar list { background-color: #0B0E14; border-right: 1px solid #262A33; }
 stacksidebar row { padding: 12px 18px; color: #C8D0E0; transition: background-color 200ms ease-out; }
-stacksidebar row:selected { background-color: #1B1F28; color: #D4AF37; border-left: 3px solid #D4AF37; }
+stacksidebar row:selected { background-color: #1A1E27; color: #F5F7FF; font-weight: bold; border-left: 3px solid #D4AF37; }
 button { background-image: none; background-color: #1B1F28; color: #F5F7FF; border: 1px solid #262A33;
-         border-radius: 6px; padding: 8px 16px; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+         border-radius: 8px; padding: 8px 16px; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
 button:hover { border-color: #D4AF37; background-color: #222733; }
 button.principal { background-color: #D4AF37; color: #101010; border-color: #D4AF37; font-weight: bold; }
 button.principal:hover { background-color: #E2C25A; }
@@ -49,7 +57,7 @@ button:disabled { opacity: 0.45; }
 entry, combobox button, spinbutton { background-color: #0B0E14; color: #F5F7FF; border: 1px solid #262A33; }
 treeview.view, list, list row { background-color: #0B0E14; color: #F5F7FF; }
 treeview.view:selected, list row:selected { background-color: #3A3115; color: #F5F7FF; }
-.journal, .journal text { background-color: #000000; color: #C8D0E0; font-family: "DejaVu Sans Mono"; font-size: 9pt; }
+.journal, .journal text { background-color: #05070B; color: #D5DBE7; font-family: "DejaVu Sans Mono"; font-size: 9pt; }
 progressbar trough { background-color: #1B1F28; min-height: 6px; border: none; }
 progressbar progress { background-color: #D4AF37; min-height: 6px; border: none; transition: all 300ms ease-out; }
 .rouge { background-color: #CE1126; } .jaune { background-color: #FCD116; } .vert { background-color: #009460; }
@@ -57,6 +65,21 @@ progressbar progress { background-color: #D4AF37; min-height: 6px; border: none;
           animation: glisse 5s ease-in-out infinite; }
 @keyframes glisse { from { margin-left: -240px; } to { margin-left: 2400px; } }
 """
+
+
+ALERTE = re.compile(r"échec|impossible|attention|erreur|refus|n'a pas pu|introuvable|annulé", re.IGNORECASE)
+REUSSITE = re.compile(r"\bprêt|vérifié|installé|copié|terminé|réussi|connecté|valable|active", re.IGNORECASE)
+
+
+def niveau_ligne(texte):
+    """Niveau d'une ligne du journal, comme dans la console du préparateur sous Windows."""
+    if ALERTE.search(texte):
+        return "attn", "ATTN"
+    if REUSSITE.search(texte):
+        return "ok", "OK"
+    if texte.rstrip().endswith("…"):
+        return "etape", "ÉTAPE"
+    return "info", "INFO"
 
 
 def etiquette(texte, *classes, xalign=0.0, wrap=True, select=False):
@@ -152,12 +175,20 @@ class Centre(Gtk.Window):
         if logo.exists():
             pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo), -1, 38, True)
             e.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
-        e.pack_start(etiquette("EVINTERTECH", "marque", wrap=False), False, False, 0)
-        e.pack_start(etiquette("·  EvinTechGO", "produit", wrap=False), False, False, 0)
+        noms = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        noms.set_valign(Gtk.Align.CENTER)
+        noms.pack_start(etiquette("EvinTechGO", "nom", wrap=False), False, False, 0)
+        noms.pack_start(etiquette("EVINTERTECH", "sous-marque", wrap=False), False, False, 0)
+        e.pack_start(noms, False, False, 0)
+        version = etiquette(f"v{VERSION}", "pastille", wrap=False)
+        version.set_valign(Gtk.Align.CENTER)
+        e.pack_start(version, False, False, 6)
+        self.badge_licence = etiquette("Licence…", "pastille", wrap=False)
+        self.badge_licence.set_valign(Gtk.Align.CENTER)
         e.pack_end(bouton("Éteindre", lambda: self._alimentation("poweroff"), "danger"), False, False, 0)
         e.pack_end(bouton("Redémarrer", lambda: self._alimentation("reboot")), False, False, 0)
         e.pack_end(bouton("Aide et support", self._aide), False, False, 0)
-        e.pack_end(etiquette(f"v{VERSION}", "gris", wrap=False), False, False, 8)
+        e.pack_end(self.badge_licence, False, False, 8)
         return e
 
     def _tricolore(self):
@@ -222,8 +253,18 @@ class Centre(Gtk.Window):
 
     def ecrire(self, texte):
         def faire():
-            fin = self.journal.get_buffer().get_end_iter()
-            self.journal.get_buffer().insert(fin, f"[{time.strftime('%H:%M:%S')}] {texte}\n")
+            tampon = self.journal.get_buffer()
+            if tampon.get_tag_table().lookup("ok") is None:
+                for nom, couleur in (("heure", "#5D6575"), ("etape", "#D4AF37"), ("ok", "#3DDC84"),
+                                     ("attn", "#FFA23A"), ("info", "#5AC8FA")):
+                    tampon.create_tag(nom, foreground=couleur)
+            niveau, nom = niveau_ligne(texte)
+            tampon.insert_with_tags_by_name(tampon.get_end_iter(), f"{time.strftime('%H:%M:%S')}  ", "heure")
+            tampon.insert_with_tags_by_name(tampon.get_end_iter(), f"{nom:<6}", niveau)
+            if niveau == "attn":
+                tampon.insert_with_tags_by_name(tampon.get_end_iter(), f"{texte}\n", "attn")
+            else:
+                tampon.insert(tampon.get_end_iter(), f"{texte}\n")
             self.journal.scroll_to_iter(self.journal.get_buffer().get_end_iter(), 0, False, 0, 0)
             self.etat.set_text(texte.splitlines()[0])
         GLib.idle_add(faire)
@@ -355,6 +396,7 @@ class Centre(Gtk.Window):
             ("Diagnostic du matériel", "Disques, batterie, mémoire", "diagnostic"),
         ):
             b = Gtk.Button()
+            b.get_style_context().add_class("tuile")
             contenu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             contenu.pack_start(etiquette(titre, "carte-titre"), False, False, 0)
             contenu.pack_start(etiquette(texte, "gris"), False, False, 0)
@@ -423,6 +465,9 @@ class Centre(Gtk.Window):
             return
         valable, texte = sy.verifier_licence()
         self.ecrire(f"Licence : {texte}")
+        contexte = self.badge_licence.get_style_context()
+        contexte.add_class("pastille-ok" if valable else "pastille-attn")
+        self.badge_licence.set_text(f"{texte} · active" if valable else "Sans licence active")
         if not valable:
             self.etat_licence.set_text(texte)
             self.pile.set_visible_child_name("licence")
