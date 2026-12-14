@@ -416,51 +416,6 @@ def chercher_fichier(w: Windows, nom):
             for f in os.listdir(Path(w.racine) / d) if f.lower() == nom]
 
 
-# Diagnostic
-
-def rapport_materiel():
-    def essai(cmd, root=False):
-        try:
-            return lancer(cmd, root=root, delai=30).strip()
-        except (Erreur, FileNotFoundError, subprocess.TimeoutExpired) as e:
-            return f"(indisponible : {e})"
-
-    def dmi(champ):
-        return essai(["dmidecode", "-s", champ], root=True)
-
-    blocs = [
-        ("Machine", f"{dmi('system-manufacturer')} {dmi('system-product-name')}\n"
-                    f"BIOS : {dmi('bios-vendor')} {dmi('bios-version')} du {dmi('bios-release-date')}"),
-        ("Processeur", essai(["sh", "-c", "lscpu | grep -E 'Model name|^CPU\\(s\\)|Flags' | sed 's/Flags:.*/& /' | cut -c1-200"])),
-        ("Mémoire", essai(["free", "-h"])),
-        ("Disques", essai(["lsblk", "-o", "NAME,SIZE,TYPE,FSTYPE,LABEL,MODEL,TRAN"])),
-    ]
-    alertes = []
-    for d in lister_disques():
-        if d.est_cle:
-            continue
-        sante = essai(["smartctl", "-H", d.chemin], root=True)
-        etat = "sain" if "PASSED" in sante or ": OK" in sante else ("EN FIN DE VIE" if "FAILED" in sante else "inconnu")
-        if etat == "EN FIN DE VIE":
-            alertes.append(f"{d.chemin} ({d.modele}) signale une panne prochaine : sauvegardez et remplacez-le.")
-        blocs.append((f"Santé {d.chemin} ({d.modele})", etat))
-    for bat in Path("/sys/class/power_supply").glob("BAT*"):
-        try:
-            plein = int((bat / "energy_full").read_text())
-            neuf = int((bat / "energy_full_design").read_text())
-            usure = 100 - plein * 100 // max(neuf, 1)
-            blocs.append((f"Batterie {bat.name}", f"capacité restante {100 - usure} % de l'origine"))
-            if usure > 40:
-                alertes.append(f"Batterie usée à {usure} % : à remplacer.")
-        except (OSError, ValueError):
-            pass
-    blocs.append(("Cartes graphique et réseau", essai(["sh", "-c", "lspci | grep -Ei 'vga|3d|network|ethernet'"])))
-    texte = "\n\n".join(f"==== {t} ====\n{c}" for t, c in blocs)
-    if alertes:
-        texte = "POINTS À SURVEILLER\n" + "\n".join("· " + a for a in alertes) + "\n\n" + texte
-    return texte
-
-
 # Licence EVINTERTECH
 
 CLE_PUBLIQUE_LICENCES = "MlQejdqWEbQlXlkZ+aXc+wck1X08nI0Wtyw+dEDj5sM="

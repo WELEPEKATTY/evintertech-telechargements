@@ -18,6 +18,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk, Gdk, GdkPixbuf, Pango  # noqa: E402
 
 import catalogue  # noqa: E402
+import diagnostic as dg  # noqa: E402
 import systeme as sy  # noqa: E402
 
 PARTAGE = Path(os.environ.get("EVINTECHGO_PARTAGE", "/usr/share/evintechgo"))
@@ -41,6 +42,9 @@ window, .fond { background-color: #07090E; color: #F5F7FF; font-family: "DejaVu 
 .pastille { border: 1px solid #262A33; border-radius: 11px; padding: 2px 10px; color: #9AA3B5; font-size: 9pt; }
 .pastille-ok { border-color: rgba(61,220,132,0.45); background-color: rgba(61,220,132,0.10); color: #3DDC84; }
 .pastille-attn { border-color: rgba(255,162,58,0.45); background-color: rgba(255,162,58,0.10); color: #FFA23A; }
+.pastille-panne { border-color: rgba(255,23,68,0.5); background-color: rgba(255,23,68,0.12); color: #FF4D6A; }
+.verdict { font-size: 13pt; font-weight: bold; }
+.action { color: #D5DBE7; }
 button.tuile { background-color: #0F1218; border-radius: 10px; padding: 16px 18px; }
 button.tuile:hover { border-color: #D4AF37; background-color: #141821; }
 .carte-titre { color: #D4AF37; font-weight: bold; font-size: 12pt; }
@@ -123,6 +127,8 @@ class Centre(Gtk.Window):
         self.maximize()
         self._occupe = False
         self._arret = False
+        self._en_cours = None
+        self._attente = []  # opérations demandées pendant qu'une autre tourne
         self.windows = []
         self.cle = None
 
@@ -291,9 +297,12 @@ class Centre(Gtk.Window):
     def tache(self, titre, travail, fin=None):
         """Exécute travail() hors de l'interface ; fin(résultat) revient dans l'interface."""
         if self._occupe:
-            self.message("Une opération est déjà en cours.", "Patientez ou cliquez sur « Arrêter ».")
+            # Au démarrage, plusieurs lectures sont demandées ensemble : elles passent l'une après l'autre.
+            if titre != self._en_cours and all(t != titre for t, _, _ in self._attente):
+                self._attente.append((titre, travail, fin))
+                self.ecrire(f"{titre} : en attente de la fin de « {self._en_cours} ».")
             return
-        self._occupe, self._arret = True, False
+        self._occupe, self._arret, self._en_cours = True, False, titre
         self.bouton_arret.set_sensitive(True)
         self._mesure = False
         self.barre.set_fraction(0)
@@ -318,6 +327,8 @@ class Centre(Gtk.Window):
                 self.etat.set_text(f"{titre} : terminé.")
                 if fin:
                     fin(resultat)
+            if self._attente and not self._occupe:
+                self.tache(*self._attente.pop(0))
             return False
 
         self.ecrire(f"{titre}…")
@@ -393,7 +404,7 @@ class Centre(Gtk.Window):
             ("Formater un disque", "NTFS, exFAT, FAT32, ext4", "disques"),
             ("Télécharger un système", "Windows, Linux, outils, depuis les sites officiels", "telecharger"),
             ("Récupérer des données", "Copier, retrouver des fichiers effacés", "donnees"),
-            ("Diagnostic du matériel", "Disques, batterie, mémoire", "diagnostic"),
+            ("Diagnostic complet", "Chaque composant testé, quoi réparer ou remplacer", "diagnostic"),
         ):
             b = Gtk.Button()
             b.get_style_context().add_class("tuile")
@@ -998,31 +1009,61 @@ class Centre(Gtk.Window):
     # Diagnostic
 
     def _page_diagnostic(self):
-        p = self._page("Diagnostic du matériel", "Santé des disques, usure de la batterie, composants. "
-                                                  "Le rapport est enregistré sur la clé, dossier EvinTechGO/Rapports.")
-        self.rapport = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD_CHAR)
-        self.rapport.get_style_context().add_class("journal")
-        defil = Gtk.ScrolledWindow()
-        defil.set_size_request(-1, 380)
-        defil.add(self.rapport)
-        p.pack_start(carte(None, rangee(bouton("Lancer le diagnostic", self._diagnostic, "principal")), defil,
-                           etiquette("Mémoire vive : redémarrez et choisissez Memtest86+ dans le menu EvinTechGO "
-                                     "(page Télécharger si absent).", "gris")), False, False, 0)
+        p = self._page("Diagnostic complet du PC",
+                       "Chaque composant est testé : carte mère, processeur et refroidissement, mémoire, disques, "
+                       "batterie, cartes graphique, réseau et son. Pour chaque panne : la pièce en cause et quoi faire. "
+                       "Le rapport est enregistré sur la clé, dossier EvinTechGO/Rapports.")
+        self.verdict = etiquette("Lancez le diagnostic : environ 3 minutes en complet, 20 secondes en rapide.", "verdict")
+        p.pack_start(carte(None, self.verdict, rangee(
+            bouton("Diagnostic complet", lambda: self._diagnostic(True), "principal"),
+            bouton("Diagnostic rapide", lambda: self._diagnostic(False)))), False, False, 0)
+        self.resultats_diag = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        p.pack_start(self.resultats_diag, False, False, 0)
+        p.pack_start(etiquette("Le test complet fait chauffer le processeur 45 secondes et vérifie une partie de la mémoire. "
+                               "Pour toute la mémoire : Memtest86+ dans le menu de démarrage de la clé.", "gris"),
+                     False, False, 0)
         return p
 
-    def _diagnostic(self):
+    def _diagnostic(self, complet):
         def faire():
-            texte = sy.rapport_materiel()
+            resultats = dg.diagnostiquer(complet, avancement=lambda t: self.ecrire(f"Diagnostic : {t}"))
+            texte = dg.texte_rapport(resultats, VERSION)
             try:
                 dossier = Path(sy.monter_cle()) / "EvinTechGO" / "Rapports"
                 dossier.mkdir(exist_ok=True)
                 f = dossier / f"{platform.node()}-{time.strftime('%Y%m%d-%H%M')}.txt"
-                f.write_text(f"EvinTechGO {VERSION} · rapport de diagnostic\n\n{texte}\n", encoding="utf-8")
-                texte += f"\n\nRapport enregistré : {f.name} (dossier EvinTechGO/Rapports de la clé)."
+                f.write_text(texte + "\n", encoding="utf-8")
+                self.ecrire(f"Rapport enregistré sur la clé : EvinTechGO/Rapports/{f.name}")
             except (sy.Erreur, OSError) as e:
-                texte += f"\n\nRapport non enregistré sur la clé : {e}"
-            return texte
-        self.tache("Diagnostic", faire, lambda t: self.rapport.get_buffer().set_text(t))
+                self.ecrire(f"Rapport non enregistré sur la clé : {e}")
+            return resultats
+        self.tache("Diagnostic", faire, self._afficher_diagnostic)
+
+    def _afficher_diagnostic(self, resultats):
+        if resultats is None:
+            return
+        for enfant in self.resultats_diag.get_children():
+            enfant.destroy()
+        etat, phrase = dg.conclusion(resultats)
+        self.verdict.set_text(phrase)
+        classe = {dg.OK: "pastille-ok", dg.ATTENTION: "pastille-attn"}
+        for r in sorted(resultats, key=lambda r: [dg.PANNE, dg.ABSENT, dg.ATTENTION, dg.OK].index(r.etat)):
+            pastille = etiquette(dg.LIBELLES[r.etat], "pastille", classe.get(r.etat, "pastille-panne"), wrap=False)
+            entete = Gtk.Box(spacing=10)
+            entete.pack_start(etiquette(r.nom, "carte-titre", wrap=False), False, False, 0)
+            entete.pack_end(pastille, False, False, 0)
+            enfants = [entete]
+            if r.modele:
+                enfants.append(etiquette(r.modele, "gris", select=True))
+            if r.mesures:
+                enfants.append(etiquette("\n".join(r.mesures), select=True))
+            if r.cause:
+                enfants.append(etiquette(r.cause, "verdict"))
+            if r.actions:
+                enfants.append(etiquette("\n".join(("→ " + a) if not a.startswith("  ") else ("      " + a.strip())
+                                                   for a in r.actions), "action", select=True))
+            self.resultats_diag.pack_start(carte(None, *enfants, espacement=6), False, False, 0)
+        self.resultats_diag.show_all()
 
     # Outils et à propos
 

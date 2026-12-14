@@ -78,6 +78,11 @@ chntpw
 
 # Diagnostic
 smartmontools
+lm-sensors
+stress-ng
+memtester
+alsa-utils
+xinput
 nvme-cli
 hdparm
 lshw
