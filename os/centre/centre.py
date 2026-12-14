@@ -120,6 +120,43 @@ def rangee(*enfants):
     return r
 
 
+class LogoAnime(Gtk.DrawingArea):
+    """Emblème EVINTERTECH entouré d'un fin anneau rouge, jaune, vert qui tourne :
+    lentement quand le système attend, plus vite pendant une opération."""
+
+    COULEURS = ((0.81, 0.07, 0.15), (0.99, 0.82, 0.09), (0.0, 0.58, 0.38))
+
+    def __init__(self, fichier, taille=46, occupe=lambda: False):
+        super().__init__()
+        self.set_size_request(taille, taille)
+        self._taille = taille
+        self._occupe = occupe
+        self._angle = 0.0
+        self._image = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(fichier), -1, taille - 10, True)
+        self.connect("draw", self._dessiner)
+        GLib.timeout_add(40, self._avancer)
+
+    def _avancer(self):
+        self._angle += 0.30 if self._occupe() else 0.02  # tours en 0,8 s ou en 12 s
+        self.queue_draw()
+        return True
+
+    def _dessiner(self, _zone, cr):
+        import math
+        t = self._taille
+        Gdk.cairo_set_source_pixbuf(cr, self._image, (t - self._image.get_width()) / 2,
+                                    (t - self._image.get_height()) / 2)
+        cr.paint()
+        cr.set_line_width(1.5)
+        rayon = t / 2 - 1.5
+        for i, (r, v, b) in enumerate(self.COULEURS):
+            debut = self._angle + i * 2 * math.pi / 3
+            cr.set_source_rgba(r, v, b, 0.8)
+            cr.arc(t / 2, t / 2, rayon, debut, debut + 2 * math.pi / 3 - 0.35)
+            cr.stroke()
+        return False
+
+
 class Centre(Gtk.Window):
     def __init__(self):
         super().__init__(title="EvinTechGO — EVINTERTECH")
@@ -179,8 +216,7 @@ class Centre(Gtk.Window):
         e.get_style_context().add_class("entete")
         logo = PARTAGE / "embleme.png"
         if logo.exists():
-            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo), -1, 38, True)
-            e.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+            e.pack_start(LogoAnime(logo, occupe=lambda: self._occupe), False, False, 0)
         noms = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         noms.set_valign(Gtk.Align.CENTER)
         noms.pack_start(etiquette("EvinTechGO", "nom", wrap=False), False, False, 0)
@@ -481,7 +517,7 @@ class Centre(Gtk.Window):
         self.ecrire(f"Licence : {texte}")
         contexte = self.badge_licence.get_style_context()
         contexte.add_class("pastille-ok" if valable else "pastille-attn")
-        self.badge_licence.set_text(f"{texte} · active" if valable else "Sans licence active")
+        self.badge_licence.set_text(f"●  {texte} · active" if valable else "Sans licence active")
         if not valable:
             self.etat_licence.set_text(texte)
             self.pile.set_visible_child_name("licence")
