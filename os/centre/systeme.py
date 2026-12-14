@@ -161,7 +161,7 @@ def monter_cle():
                 if p.montage:
                     return p.montage
                 return monter(p.chemin, point, lecture_seule=False, fs=p.fs or "exfat")
-    raise Erreur("Partition EVINTERTECH de la clé introuvable ou verrouillée.")
+    raise Erreur("Partie EvinTechGO de la clé introuvable ou verrouillée.")
 
 
 # Réseau

@@ -294,12 +294,13 @@ class Centre(Gtk.Window):
         self._arret = True
         self.ecrire("Arrêt demandé…")
 
-    def tache(self, titre, travail, fin=None):
-        """Exécute travail() hors de l'interface ; fin(résultat) revient dans l'interface."""
+    def tache(self, titre, travail, fin=None, discret=False):
+        """Exécute travail() hors de l'interface ; fin(résultat) revient dans l'interface.
+        discret : lecture lancée seule (au démarrage) ; un échec va au journal, sans fenêtre."""
         if self._occupe:
             # Au démarrage, plusieurs lectures sont demandées ensemble : elles passent l'une après l'autre.
-            if titre != self._en_cours and all(t != titre for t, _, _ in self._attente):
-                self._attente.append((titre, travail, fin))
+            if titre != self._en_cours and all(a[0] != titre for a in self._attente):
+                self._attente.append((titre, travail, fin, discret))
                 self.ecrire(f"{titre} : en attente de la fin de « {self._en_cours} ».")
             return
         self._occupe, self._arret, self._en_cours = True, False, titre
@@ -319,7 +320,9 @@ class Centre(Gtk.Window):
             self._occupe = False
             self.bouton_arret.set_sensitive(False)
             self.barre.set_fraction(0 if erreur else 1)
-            if erreur:
+            if erreur and discret:
+                self.ecrire(f"{titre} : {erreur}")
+            elif erreur:
                 self.ecrire(f"{titre} : échec. {erreur}")
                 self.message(f"{titre} : échec", f"{erreur}\n\nLe journal (bas de l'écran) donne le détail. "
                              "Le support EVINTERTECH peut vous aider : bouton « Aide et support ».", erreur=True)
@@ -456,7 +459,7 @@ class Centre(Gtk.Window):
             self.resume.set_text(r)
             self._maj_windows()
             self._controler_licence()
-        self.tache("Analyse du PC", analyse, fin)
+        self.tache("Analyse du PC", analyse, fin, discret=True)
         return False
 
     def _page_licence(self):
@@ -595,7 +598,7 @@ class Centre(Gtk.Window):
                     self.modele_disques.append(parent, [part.chemin, "partition" + (" (clé EvinTechGO)" if d.est_cle else ""),
                                                         sy.taille_texte(part.taille), part.fs, part.label])
             self.vue_disques.expand_all()
-        self.tache("Lecture des disques", sy.lister_disques, fin)
+        self.tache("Lecture des disques", sy.lister_disques, fin, discret=True)
         return False
 
     def _selection_disque(self):
@@ -767,7 +770,7 @@ class Centre(Gtk.Window):
             if isos:
                 self.choix_iso.set_active(0)
         if not SIMULATION:
-            self.tache("Recherche des ISO Windows sur la clé", faire, fin)
+            self.tache("Recherche des ISO Windows sur la clé", faire, fin, discret=True)
         return False
 
     def _choisir_iso(self):
