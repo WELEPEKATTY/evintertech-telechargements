@@ -18,5 +18,17 @@ sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen
 locale-gen
 update-locale LANG=fr_FR.UTF-8
 
+# Compte de la session : live-config ne le crée qu'avec le paquet user-setup, absent de l'image.
+# Sans lui, la connexion automatique échoue (« Authentication failure ») et l'écran reste noir.
+if ! getent passwd evintechgo >/dev/null; then
+  useradd -m -s /bin/bash -c "EvinTechGO" evintechgo
+fi
+for g in sudo adm audio video plugdev netdev cdrom dialout disk lpadmin; do
+  getent group "$g" >/dev/null && usermod -aG "$g" evintechgo
+done
+passwd -d evintechgo
+cp -a /etc/skel/. /home/evintechgo/
+chown -R evintechgo:evintechgo /home/evintechgo
+
 plymouth-set-default-theme evintertech
 update-initramfs -u -k all
