@@ -44,6 +44,9 @@ firefox-esr-l10n-fr
 python3
 python3-gi
 python3-cryptography
+python3-reportlab
+python3-qrcode
+python3-pil
 gir1.2-gtk-3.0
 
 # Réseau
@@ -83,6 +86,7 @@ stress-ng
 memtester
 alsa-utils
 xinput
+fswebcam
 nvme-cli
 hdparm
 lshw

@@ -58,7 +58,7 @@ AVANT_OUVERTURE = [
 
 
 def _procedure(piece, etapes):
-    return AVANT_OUVERTURE + [f"Remplacement de {piece} :"] + [f"  {e}" for e in etapes]
+    return AVANT_OUVERTURE + [f"{piece} :"] + [f"  {e}" for e in etapes]
 
 
 # Machine et BIOS
@@ -159,7 +159,7 @@ def tester_processeur(complet):
     if pic is not None and pic >= 95:
         c.etat = PANNE
         c.cause = f"Le processeur monte à {pic:.0f} °C : le refroidissement ne suit plus (le PC ralentit ou s'éteint)."
-        c.actions = _procedure("la pâte thermique et le nettoyage", [
+        c.actions = _procedure("Nettoyer et changer la pâte thermique", [
             "Soufflez la poussière des grilles et du ventilateur à l'air sec, ventilateur bloqué avec un doigt.",
             "Démontez le radiateur du processeur, nettoyez l'ancienne pâte à l'alcool isopropylique.",
             "Mettez une goutte de pâte thermique neuve (taille d'un petit pois) et remontez le radiateur.",
@@ -202,7 +202,7 @@ def tester_memoire(complet):
         elif "FAILURE" in sortie:
             c.etat = PANNE
             c.cause = "Des cases mémoire renvoient de fausses valeurs : une barrette est défectueuse."
-            c.actions = _procedure("la barrette défectueuse", [
+            c.actions = _procedure("Trouver et remplacer la barrette en panne", [
                 "Laissez une seule barrette, démarrez sur la clé et relancez le diagnostic complet.",
                 "Recommencez avec chaque barrette : celle qui provoque l'erreur est à remplacer.",
                 "Achetez la même référence (type, vitesse et format notés ci-dessus).",
@@ -276,7 +276,7 @@ def tester_disques(complet):
         format_ = ("SSD M.2 NVMe (format 2280 le plus souvent)" if "nvme" in d.chemin
                    else "disque 2,5 pouces SATA (portable) ou 3,5 pouces (PC de bureau)")
         if c.etat == PANNE:
-            c.actions = _procedure("du disque", [
+            c.actions = _procedure("Remplacer le disque", [
                 "Copiez tout de suite les fichiers importants (page Données) : chaque démarrage peut l'aggraver.",
                 f"Achetez un {format_} ; un SSD rend un vieux PC bien plus rapide.",
                 "Retirez le capot, dévissez le disque, remplacez-le, remontez.",
@@ -317,7 +317,7 @@ def tester_batterie():
             elif reste < 65:
                 c.etat, c.cause = ATTENTION, f"Batterie usée ({reste} % de sa capacité)."
         if c.etat != OK:
-            c.actions = _procedure("la batterie", [
+            c.actions = _procedure("Remplacer la batterie", [
                 "Relevez la référence imprimée sur la batterie (ou dans le manuel de service).",
                 "Débranchez sa nappe de la carte mère, dévissez-la, mettez la neuve, rebranchez.",
                 "Faites une charge complète avant la première utilisation."])

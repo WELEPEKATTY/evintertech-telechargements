@@ -19,6 +19,7 @@ from gi.repository import GLib, Gtk, Gdk, GdkPixbuf, Pango  # noqa: E402
 
 import catalogue  # noqa: E402
 import diagnostic as dg  # noqa: E402
+import tests_manuels as tm  # noqa: E402
 import systeme as sy  # noqa: E402
 
 PARTAGE = Path(os.environ.get("EVINTECHGO_PARTAGE", "/usr/share/evintechgo"))
@@ -44,6 +45,8 @@ window, .fond { background-color: #07090E; color: #F5F7FF; font-family: "DejaVu 
 .pastille-attn { border-color: rgba(255,162,58,0.45); background-color: rgba(255,162,58,0.10); color: #FFA23A; }
 .pastille-panne { border-color: rgba(255,23,68,0.5); background-color: rgba(255,23,68,0.12); color: #FF4D6A; }
 .verdict { font-size: 13pt; font-weight: bold; }
+.touche { border: 1px solid #262A33; border-radius: 6px; background-color: #0F1218; color: #9AA3B5; }
+.touche-ok { border-color: #3DDC84; background-color: rgba(61,220,132,0.18); color: #F5F7FF; }
 .action { color: #D5DBE7; }
 button.tuile { background-color: #0F1218; border-radius: 10px; padding: 16px 18px; }
 button.tuile:hover { border-color: #D4AF37; background-color: #141821; }
@@ -1061,7 +1064,77 @@ class Centre(Gtk.Window):
         p.pack_start(etiquette("Le test complet fait chauffer le processeur 45 secondes et vérifie une partie de la mémoire. "
                                "Pour toute la mémoire : Memtest86+ dans le menu de démarrage de la clé.", "gris"),
                      False, False, 0)
+
+        # Tests que seul le technicien peut juger
+        self.manuels = {}
+        self.etats_manuels = {}
+        grille = Gtk.Grid(column_spacing=10, row_spacing=8, column_homogeneous=True)
+        for i, (nom, aide, test) in enumerate(tm.TESTS):
+            case = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            b = bouton(nom, lambda n=nom, t=test: t(self, lambda e, n=n: self._resultat_manuel(n, e)))
+            case.pack_start(b, False, False, 0)
+            etat = etiquette(aide, "gris")
+            self.etats_manuels[nom] = etat
+            case.pack_start(etat, False, False, 0)
+            grille.attach(case, i % 3, i // 3, 1, 1)
+        p.pack_start(carte("Tests à faire vous-même", etiquette(
+            "L'écran, le clavier, le son, le micro, la webcam et les ports USB se jugent à l'œil et à l'oreille : "
+            "lancez chaque test puis dites ce que vous avez constaté. Les réponses vont dans le rapport.", "gris"),
+            grille), False, False, 0)
+
+        # Rapport pour le client
+        self.technicien = Gtk.Entry(placeholder_text="Nom du technicien (sur le rapport)")
+        p.pack_start(carte("Rapport pour le client", etiquette(
+            "Un PDF avec le logo EVINTERTECH, chaque composant, ce qu'il faut faire et un QR code qui résume tout. "
+            "Il est enregistré sur la clé (EvinTechGO/Rapports) et une copie part au Control Center.", "gris"),
+            self.technicien,
+            rangee(bouton("Créer le rapport PDF", self._rapport_pdf, "principal"),
+                   bouton("Ouvrir le dossier des rapports", self._ouvrir_rapports))), False, False, 0)
         return p
+
+    def _resultat_manuel(self, nom, etat):
+        self.manuels[nom] = etat
+        libelle = {tm.OK: "Fonctionne", tm.DEFAUT: "Défaut constaté", tm.ABSENT: "Non détecté"}[etat]
+        e = self.etats_manuels[nom]
+        e.set_text(libelle)
+        contexte = e.get_style_context()
+        for c in ("gris", "pastille-ok", "pastille-attn", "pastille-panne"):
+            contexte.remove_class(c)
+        contexte.add_class({tm.OK: "pastille-ok", tm.DEFAUT: "pastille-panne"}.get(etat, "pastille-attn"))
+        self.ecrire(f"Test {nom} : {libelle.lower()}")
+
+    def _rapport_pdf(self):
+        if not getattr(self, "derniers_resultats", None):
+            self.message("Lancez d'abord un diagnostic.", "Le rapport reprend ses résultats et vos tests manuels.")
+            return
+        resultats, manuels = self.derniers_resultats, list(self.manuels.items())
+        technicien = self.technicien.get_text().strip()
+
+        def faire():
+            import rapport_pdf
+            dossier = Path(sy.monter_cle()) / "EvinTechGO" / "Rapports"
+            dossier.mkdir(exist_ok=True)
+            f = dossier / f"{platform.node()}-{time.strftime('%Y%m%d-%H%M')}.pdf"
+            rapport_pdf.creer(f, resultats, manuels, VERSION, PARTAGE / "embleme.png", technicien)
+            texte = dg.texte_rapport(resultats, VERSION) + "\nTests manuels : " + ", ".join(f"{n} {e}" for n, e in manuels)
+            ref = sy.envoyer_trace({"type": "diagnostic", "rapport": texte}, VERSION)
+            self.ecrire("Rapport envoyé au Control Center." if ref else
+                        "Rapport gardé sur la clé : il partira au Control Center à la prochaine connexion à Internet.")
+            return f
+
+        def fin(f):
+            if f:
+                self.ecrire(f"Rapport PDF : EvinTechGO/Rapports/{f.name}")
+                sy.detacher(["firefox-esr", str(f)])
+        self.tache("Rapport PDF", faire, fin)
+
+    def _ouvrir_rapports(self):
+        try:
+            dossier = Path(sy.monter_cle()) / "EvinTechGO" / "Rapports"
+            dossier.mkdir(exist_ok=True)
+            sy.detacher(["pcmanfm", str(dossier)])
+        except (sy.Erreur, OSError) as e:
+            self.message("Dossier des rapports introuvable.", str(e))
 
     def _diagnostic(self, complet):
         def faire():
@@ -1081,6 +1154,7 @@ class Centre(Gtk.Window):
     def _afficher_diagnostic(self, resultats):
         if resultats is None:
             return
+        self.derniers_resultats = resultats
         for enfant in self.resultats_diag.get_children():
             enfant.destroy()
         etat, phrase = dg.conclusion(resultats)
