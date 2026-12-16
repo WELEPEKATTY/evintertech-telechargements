@@ -43,6 +43,7 @@ firefox-esr-l10n-fr
 # Centre EvinTechGO
 python3
 python3-gi
+python3-gi-cairo
 python3-cryptography
 python3-reportlab
 python3-qrcode
