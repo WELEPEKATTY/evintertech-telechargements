@@ -1,0 +1,8 @@
+{
+  "etiquette": "evintechgo-v1.0.0-beta.33",
+  "titre": "EvinTechGO 1.0 bêta 33",
+  "notes": "- Outil macOS de la clé sur un Mac ancien (Mojave et plus ancien, qui ne sait pas télécharger un installateur complet) : il reconnaît le modèle et ouvre l'App Store sur la dernière version qu'il accepte (Catalina, Big Sur, Monterey ou Ventura), puis copie l'installateur sur la clé au lancement suivant.\n- Outil macOS de la clé : il trouve seul la dernière version de macOS qu'Apple accepte sur ce Mac, la télécharge et la copie sur la clé, sans rien demander. Explications ajoutées pour réinstaller (Mac Intel, puce T2, Apple Silicon, effacement du disque).\n- Outil macOS de la clé (EvinTechGO/macOS/Preparer-macOS.command) : il trouve la clé même nommée EvinTechGO. Il cherchait encore l'ancien nom EVINTERTECH et s'arrêtait sur « Clé introuvable ». Pour le mettre sur une clé déjà prête : Outils de la clé, « Remettre les outils de réparation ».",
+  "fichiers": [
+    "EvinTechGO-1.0.0-beta.33-Windows.zip"
+  ]
+}
