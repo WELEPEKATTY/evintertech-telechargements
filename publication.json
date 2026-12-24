@@ -1,0 +1,9 @@
+{
+  "etiquette": "wlp-delay-224c2-v1.0.0-beta.1",
+  "titre": "WLP DELAY 224C2 1.0.0-beta.1",
+  "notes": "Première bêta.\n- Six moteurs : Digital, Tape (wow, flutter, saturation de bande), Analog (de plus en plus sombre à chaque répétition), Ping Pong, Multi Tap (huit taps), Reverse.\n- Synchronisation au tempo du logiciel ou manuelle (30 à 300 BPM), Tap Tempo, divisions de 1/64 à 2 mesures, pointées et triolets, swing.\n- Huit taps : temps, niveau, pan, muet, solo ; réglables à la souris sur la timeline.\n- Temps L / R de 1 à 5000 ms, liés ou séparés ; changement de temps en fondu ou en glissement.\n- Boucle : feedback jusqu'à 99 %, feedback croisé, filtres HP/LP, cloche ou bascule (dans la boucle ou sur le wet), drive Soft, Tape ou Tube, limiteur de sécurité.\n- Freeze / Hold à énergie constante, sortie en douceur.\n- Modulation : LFO sinus, triangle ou aléatoire, libre ou synchro, phase stéréo.\n- Ducking : interne ou sidechain externe, Peak ou RMS, historique de 30 s.\n- Trois qualités : Low Latency, Studio, Ultra. Aucune latence de calcul.\n- 10 presets, favoris, A / B, annuler / rétablir, export et import des réglages (.wdly), interface de 75 à 200 %.\n- Plugin seulement (VST3, VST2) : pas d'application autonome.\n- Pitch ±12 demi-tons : prochaine version (à valider à part, comme le demande la fiche).",
+  "fichiers": [
+    "WLP-DELAY-224C2-1.0.0-beta.1-Setup.exe",
+    "WLP-DELAY-224C2-1.0.0-beta.1-Mac.pkg"
+  ]
+}
